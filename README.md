@@ -54,7 +54,7 @@ The WhatsApp message links straight to the film, so guests open it once. `card.h
 
 ## Music
 
-`assets/audio/griha-pravesam.mp3` is original music written for the film in raga Hamsadhwani: nadaswaram, veena, bansuri, dhol, mridangam, claps and strings at 137 beats a minute, all synthesised by `tools/music.py`. It follows the film and then repeats under the card. Phones block sound until a touch, so it starts with the guest's first touch.
+`assets/audio/griha-pravesam.mp3` is original music written for the film in raga Mohana, in the style of old Telugu devotional instrumentals: veena, violins, bansuri, dhol, mridangam, claps and strings at 137 beats a minute, all synthesised by `tools/music.py`. It follows the film and then repeats under the card. Phones block sound until a touch, so it starts with the guest's first touch.
 
 To use another song, copy an MP3 into `assets/audio/`, add its file name to `assets/audio/tracks.json`, and pick it under **Edit text → Music**. It will loop, without following the film.
 

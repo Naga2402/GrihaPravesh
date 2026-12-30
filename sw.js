@@ -7,7 +7,7 @@
  *  - The house, pictures and film music: from the saved copy, since they rarely change.
  *  - Google Fonts and CDN libraries: served from the cache, refreshed in the background.
  */
-const VERSION = 'gp-v6';
+const VERSION = 'gp-v7';
 const CORE = [
   './',
   'index.html',

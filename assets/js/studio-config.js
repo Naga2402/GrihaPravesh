@@ -282,7 +282,7 @@
     const sel = $('#musicUrl');
     const list = tracks.slice();
     if (url && !list.includes(url)) list.push(url); // keep a saved choice even if the file is missing
-    sel.innerHTML = '<option value="">Film music: nadaswaram, veena and drums</option>' + list.map((u) =>
+    sel.innerHTML = '<option value="">Film music: veena, violin and flute</option>' + list.map((u) =>
       `<option value="${GP.esc(u)}">${GP.esc(trackLabel(u))}${tracks.includes(u) ? '' : ' (file not found)'}</option>`).join('');
     sel.value = url;
   }
