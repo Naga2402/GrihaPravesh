@@ -1,16 +1,16 @@
 # Composes the invitation's music from nothing: raga Hamsadhwani, 8-beat cycle, Sa = D.
 # python tools/music.py <out.wav>  (then: ffmpeg -i out.wav -b:a 128k assets/audio/griha-pravesam.mp3)
-# Timed to the film: lamps climb at 12.6 s, sunrise 18-24 s, gate 29.4 s, doors 35-40.6 s, card at 40.6 s.
+# 137 beats a minute, bars of 8 beats = 3.5 s. Bar 0 at 2.1 s, lamps 12.6 s (bar 3), doors 37-40.6 s, card at 40.6 s (bar 11).
 import sys
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.ndimage import gaussian_filter1d
 
 SR = 44100
-BEAT = .7
-T0 = 12.6                       # first downbeat with drums
+BEAT = .4375
+T0 = 2.1                        # first full bar
 LOOP = 40.6                     # the card; the piece repeats from here
-END = LOOP + 8 * 8 * BEAT       # 85.4 s
+END = LOOP + 12 * 8 * BEAT      # 82.6 s
 N = int((END + 4) * SR)
 rng = np.random.default_rng(66)
 SA = 146.83
@@ -168,211 +168,248 @@ def m_left(big=1.):
     return (x + lp(rng.standard_normal(len(t)), 500) * np.exp(-t * 80) * .6) * np.minimum(1, t / .002) * .62 * big
 
 
-print('instruments')
-drone, vee, flu, pad, drum, shine = [Bus() for _ in range(6)]
+# ---------- wedding-band instruments ----------
+def nada(notes, dur):
+    """Nadaswaram: a loud double reed. Same (start, length, frequency, loudness) phrases as the flute."""
+    t = T(dur)
+    P, amp = [], np.zeros_like(t)
+    for s, l, f, a in notes:
+        up = f * 2 ** (-1.2 / 12)
+        P += [(s, up), (s + min(.045, l * .3), f), (s + l * .94, f)]      # scoops up into every note
+        i, j = int(s * SR), min(int((s + l) * SR), len(t))
+        u = np.arange(j - i) / SR
+        amp[i:j] = a * (1 - .12 * u / max(l, .01))
+        amp[i:i + int(.014 * SR)] *= .45
+    ts, fs = zip(*P)
+    f = gaussian_filter1d(np.interp(t, ts, np.log2(fs)), .009 * SR)
+    amp = gaussian_filter1d(amp, .008 * SR)
+    dep = np.zeros_like(t)
+    for s, l, _, _ in notes:
+        if l > .5:
+            i, j = int(s * SR), min(int((s + l) * SR), len(t))
+            dep[i:j] = np.clip((np.arange(j - i) / SR - .2) / .25, 0, 1)
+    dep = gaussian_filter1d(dep, .02 * SR)
+    ph = 2 * np.pi * np.cumsum(2 ** (f + dep * .02 * np.sin(2 * np.pi * 5.8 * t))) / SR
+    f0 = fs[0]
+    x = np.zeros_like(t)
+    for k in range(1, 18):
+        if f0 * k > 9500:
+            break
+        a = 1 / k ** .95 * (1 + 1.5 * np.exp(-((f0 * k - 1250) / 420) ** 2) + .8 * np.exp(-((f0 * k - 2900) / 600) ** 2))
+        x += a * np.sin(k * ph + k * k * .21) * amp ** (1 + .05 * k)
+    return np.tanh(x * .55) * .34
 
-# ---------- tanpura all through ----------
-t = 0.
-i = 0
+
+def dhol(kind):
+    """Big two-headed drum: 'B' boom, 'S' stick crack, 's' light stick."""
+    t = T(.6)
+    n = rng.standard_normal(len(t))
+    if kind == 'B':
+        ph = 2 * np.pi * np.cumsum(58 * (1 + 1.5 * np.exp(-t * 34))) / SR
+        x = np.sin(ph) * np.exp(-t * 7.5) + .3 * np.sin(2.3 * ph) * np.exp(-t * 20) + bp(n, 900, 3500) * np.exp(-t * 190) * .7
+        return np.tanh(x * 1.6) * .75
+    x = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in [(415, .8, 26), (655, .6, 32), (1010, .4, 42)])
+    x = x + bp(n, 1500, 8500) * np.exp(-t * 60) * 1.1
+    return np.tanh(x) * (.5 if kind == 'S' else .24) * np.minimum(1, t / .0006)
+
+
+def clap():
+    """A small crowd clapping, not quite together."""
+    x = np.zeros((2, int(.35 * SR)))
+    for _ in range(11):
+        i = int(abs(rng.normal(0, .009)) * SR)
+        t = T(.3)
+        q = bp(rng.standard_normal(len(t)), 800 + rng.uniform(0, 500), 3800) * np.exp(-t * rng.uniform(38, 60))
+        p = rng.uniform(.1, .9)
+        x[0, i:i + len(t)] += q[:x.shape[1] - i] * (1 - p)
+        x[1, i:i + len(t)] += q[:x.shape[1] - i] * p
+    return x * .2
+
+
+def bassn(f, dur):
+    t = T(dur)
+    x = sum(np.sin(2 * np.pi * f * k * t) / k ** 1.25 * np.exp(-t * (1.6 + k * 1.1)) for k in range(1, 9))
+    return np.tanh(x * 1.2) * np.minimum(1, t / .004) * np.minimum(1, (dur - t) / .04).clip(0) * .5
+
+
+def crash(dur=2.6, rev=False):
+    t = T(dur)
+    x = hp(rng.standard_normal(len(t)), 4200) * np.exp(-t * 2.1) * .2
+    return (x[::-1] if rev else x) * np.minimum(1, t / .002)
+
+
+print('instruments')
+drone, vee, flu, reed, pad, drum, low, shine = [Bus() for _ in range(8)]
+two = lambda bus, x, t, g: [bus.d.__setitem__((c, slice(int(t * SR), int(t * SR) + x.shape[1])), bus.d[c, int(t * SR):int(t * SR) + x.shape[1]] + x[c] * g) for c in (0, 1)]
+
+t, i = 0., 0
 while t < END + .5:
-    f = [hz(3, -1), hz(5, -1), hz(5, -1) * 1.0015, hz(0, -1)][i % 4]
-    g = min(1, .35 + t / 5) * (1 - .75 * np.clip((t - END + 3) / 3, 0, 1))
-    drone.add(tanpura(f), t, g * .55, [-.35, .3, -.15, .1][i % 4])
-    t += BEAT * (1 if i % 4 < 3 else 2)
+    drone.add(tanpura([hz(3, -1), hz(5, -1), hz(5, -1) * 1.0015, hz(0, -1)][i % 4], 4.), t, .5 * min(1, .5 + t), [-.35, .3, -.15, .1][i % 4])
+    t += BEAT * 2
     i += 1
 
-# ---------- opening, free time: a bell, the veena wakes, the flute answers ----------
-shine.add(bell(g=1), .9, .8)
-shine.add(bell(293.66, 7), .9, .5)
 
-
-def vline(notes, t, g=1., octv=0, bright=1., pan=-.18):
-    """notes: (degree, seconds, ornament)"""
-    for d, l, o in notes:
-        if d is None:
-            t += l
-            continue
-        f = hz(d, octv)
-        up, dn = hz(d + 1, octv), hz(d - 1, octv)
-        p = {'': [(0, f), (l, f)],
-             'slide': [(0, dn), (.09, dn), (.2, f), (l, f)],
-             'fall': [(0, up), (.07, up), (.17, f), (l, f)],
-             'gam': [(0, f), (.16, f)] + [(.16 + .085 * k, f * (up / f) ** (.55 if k % 2 else 0)) for k in range(1, 7)] + [(.8, f), (l, f)],
-             'meend': [(0, f), (l * .45, f), (l * .7, up), (l * .95, up)]}[o]
-        p = sorted((min(a, l + 1.5), b) for a, b in p)
-        vee.add(veena(p, min(l + 1.6, 4.5), bright), t + rng.normal(0, .004), g * rng.uniform(.93, 1.05), pan)
-        t += l
-
-
-vline([(0, 1.0, 'slide'), (2, .45, ''), (3, 1.5, 'gam')], 2.1, .8)
-vline([(4, .4, ''), (3, .4, ''), (2, .4, 'fall'), (1, .5, ''), (0, 1.6, 'slide')], 8.4, .8)
-
-
-def fline(notes, t, g=1., octv=1, pan=.2):
-    """notes: (degree, beats); a None is a breath."""
+def phrase(bus, voice, line, b, g, octv, pan, art=.93):
+    """line: (degree, beats). None is a breath; art shortens notes so that quick ones stay crisp."""
     ph, s, st = [], 0., None
-    for d, b in list(notes) + [(None, 0)]:
+    for d, n in list(line) + [(None, 0)]:
         if d is None:
             if ph:
-                L = ph[-1][0] + ph[-1][1]
-                flu.add(flute(ph, L + .12), st, g, pan)
+                bus.add(voice(ph, ph[-1][0] + ph[-1][1] + .12), st, g, pan)
             ph, st = [], None
         else:
             if st is None:
-                st = t + s
-            ph.append((t + s - st, b, hz(d, octv), 1.))
-        s += b
+                st = bar(b) + s * BEAT
+            ph.append((bar(b) + s * BEAT - st, n * BEAT * art, hz(d, octv), 1. if n >= .5 else .85))
+        s += n
 
 
-fline([(3, 1.3), (4, .3), (5, 1.7), (None, .3), (4, .35), (5, .25), (6, .5), (5, .9)], 5.2, .62)
-fline([(3, .35), (4, .35), (5, 1.1)], 11.0, .55)
-
-# ---------- the tune (original), in half beats ----------
-A1 = [(5, 1.5), (4, .5), (3, 1), (2, 1), (3, 2), (2, .5), (1, .5), (2, 1)]
-A2 = [(1, 1), (2, .5), (3, .5), (4, 1.5), (3, .5), (5, 3), (None, 1)]
-B1 = [(7, 1.5), (6, .5), (5, 1), (6, 1), (7, 2), (6, .5), (5, .5), (4, 1)]
-B2 = [(3, 1), (4, .5), (5, .5), (6, 1), (4, .5), (3, .5), (4, .5), (6, .5), (5, 3)]
-C1 = [(2, .5), (3, .5), (4, .5), (3, .5), (5, 1), (4, 1), (3, .5), (4, .5), (3, .5), (2, .5), (3, 2)]
-C2 = [(5, .5), (6, .5), (7, .5), (6, .5), (8, 1), (7, 1), (6, .5), (7, .5), (6, .5), (5, .5), (4, 1), (5, 1)]
+Nd = lambda line, b, g=.9, octv=1: phrase(reed, nada, line, b, g, octv, .06)
+Fl = lambda line, b, g=.8, octv=1: phrase(flu, flute, line, b, g, octv, .3, 1.)
 
 
-def orn(line, seed=0):
-    r = np.random.default_rng(seed)
-    out = []
-    for d, b in line:
-        o = ''
+def V(line, b, g=1., octv=0):
+    s = 0.
+    for d, n in line:
         if d is not None:
-            o = ('gam' if b >= 1.5 else r.choice(['slide', 'fall', ''])) if b >= 1 else ''
-        out.append((d, b * BEAT, o))
-    return out
+            f, dn = hz(d, octv), hz(d - 1, octv)
+            p = [(0, dn), (.05, f), (4, f)] if n >= 1 else [(0, f), (4, f)]
+            vee.add(veena(p, min(n * BEAT + .7, 3), 1.35, 1.3), bar(b, s) + rng.normal(0, .003), g, -.25)
+        s += n
 
 
-def V(line, b, g=1., **k):
-    vline(orn(line, b), bar(b), g, **k)
+# ---------- the tune (original): a two-bar hook that keeps coming back ----------
+H1 = [(5, .75), (5, .25), (4, .5), (5, .5), (7, 1), (6, .5), (5, .5), (4, .5), (3, .5), (4, .5), (5, .5), (3, 1.5), (None, .5)]
+H2 = [(2, .75), (2, .25), (3, .5), (4, .5), (5, 1), (4, .5), (3, .5), (2, .5), (1, .5), (2, .5), (3, .5), (5, 1.5), (None, .5)]
+H3 = [(2, .75), (2, .25), (3, .5), (4, .5), (6, 1), (5, .5), (4, .5), (3, .5), (4, .5), (6, .5), (4, .5), (5, 1.5), (None, .5)]
+U1 = [(7, .75), (7, .25), (6, .5), (7, .5), (8, 1), (7, .5), (6, .5), (7, .5), (6, .5), (5, .5), (6, .5), (7, 1.5), (None, .5)]
+U2 = [(8, .5), (7, .5), (6, .5), (5, .5), (7, .5), (6, .5), (5, .5), (4, .5), (6, .5), (5, .5), (4, .5), (3, .5), (5, 1.5), (None, .5)]
+RUN = [(d, .25) for d in (3, 4, 5, 6, 4, 5, 6, 7, 5, 6, 7, 8, 6, 7, 8, 9)]
+CALL = [(5, .5), (None, .25), (5, .25), (7, .5), (None, .5), (6, .5), (None, .25), (6, .25), (8, .5), (None, .5)]
+RISE = [(10, 3.5), (None, .5)]
+Q1 = [(5, 1), (7, 1), (6, .5), (5, .5), (4, 1), (3, .5), (4, .5), (5, 1), (4, .5), (3, .5), (2, 1)]
+Q2 = [(1, .5), (2, .5), (3, 1), (4, .5), (3, .5), (5, 1), (4, .5), (6, .5), (5, 3)]
 
+# the call that opens it: strike, nadaswaram fanfare, drum roll, in under two seconds
+FAN = [(3, .75), (4, .25), (5, .5), (7, .5), (8, .5), (7, .5), (8, 1.3)]
+Nd([(None, .5)] + FAN, -.6, 1.)
+V([(None, .5)] + FAN, -.6, .9)
+two(drum, np.stack([bell(293.66, 5)] * 2), .02, 1.1)
+drum.add(dhol('B'), .02, 1.2)
+shine.add(crash(), .02, .8)
+for k in range(12):
+    drum.add(dhol('S' if k % 3 == 0 else 's'), T0 - (12 - k) * BEAT / 4, .35 + .06 * k, .15)
 
-def Fl(line, b, g=.8, octv=1):
-    fline([(d, x * BEAT) for d, x in line], bar(b), g, octv)
+for b, line in enumerate([H1, H2, H1, H3, U1, U2, H1, H3]):       # bars 0-7
+    if b < 2:
+        Nd(line, b, .95), V(line, b, .8)
+    elif b < 4:                                                   # lamps: flute joins above
+        Nd(line, b, .85), V(line, b, .9), Fl(line, b, .55, 2)
+    else:                                                         # sunrise: everyone
+        Nd(line, b, 1.), V(line, b, .85), Fl(line, b, .45, 1)
+# gate and doors: call, call, run, hold
+Nd(CALL + CALL, 8, 1.), V(CALL + CALL, 8, 1.)
+V(RUN + RUN, 9, 1.05), Fl(RUN + RUN, 9, .8)
+Nd([(5, 1), (None, 1), (6, 1), (None, 1), (7, 1), (None, 1), (8, 1), (None, 1)], 9, .7)
+Nd([(5, .5), (6, .5), (7, .5), (8, .5), (6, .5), (7, .5), (8, .5), (9, .5)] + RISE, 10, 1.05)
+Fl([(None, 4)] + RISE, 10, .7), V(RUN + RUN, 10, .9)
+# the card: hook in full, a lighter middle so guests can read, hook again
+for b, line in zip(range(11, 24), [H1, H2, H1, H3, Q1, Q2, Q1, Q2, U1, U2, H1, H3]):
+    if 15 <= b < 19:
+        (Fl if b < 17 else V)(line, b, .95), V(line, b, .55)
+        if b >= 17:
+            Fl(line, b, .5, 1)
+    else:
+        Nd(line, b, .92), V(line, b, .85), Fl(line, b, .4, 1)
 
-
-V([(0, 1), (2, .5), (3, .5), (2, 1), (1, 1), (0, 1), (None, .5), (3, .5), (4, 1), (3, 1)], 0, .85)
-V(A1, 1)
-V(A2, 2)
-Fl([(None, 4.5), (3, .5), (4, .5), (6, .5), (5, 2)], 1, .5)
-Fl(A2, 2, .75)
-V(B1, 3, octv=0)
-Fl(B1, 3, .8)
-# towards the doors: rising calls
-V([(3, .5), (4, .5), (5, 1), (4, .5), (5, .5), (6, 1), (5, .5), (6, .5), (7, 1), (6, .25), (7, .25), (8, .25), (9, .25), (8, .5), (9, .5)], 4, 1.05)
-Fl([(5, 2), (6, 2), (7, 2), (9, 2)], 4, .85)
-# the card: tune in full, then a gentler round, then home
-V(A1, 5, 1.05), Fl(A1, 5, .85)
-V(A2, 6, 1.05), Fl(A2, 6, .85)
-V(B1, 7), Fl(B1, 7, .8)
-V(B2, 8), Fl(B2, 8, .85)
-V(C1, 9, .9)
-Fl(C2, 10, .8)
-V(C2, 11, .85, octv=0)
-Fl([(None, 4), (3, 1), (4, 1), (5, 2)], 11, .55)
-Fl([(3, 1), (2, .5), (1, .5), (2, 2), (1, .5), (4, .5), (5, 3)], 12, .7)
-V([(5, 1), (4, 1), (3, 1), (2, 1), (1, 1), (0, 3)], 12, .8)
-
-# santoor-like sparkle, from the sunrise
+# ---------- harmony, bass, plucks ----------
 print('strings')
-arp = {'S': [0, 2, 3, 5, 7, 5, 3, 2], 'N': [2, 3, 4, 7, 8, 7, 4, 3], 'P': [1, 3, 4, 6, 8, 6, 4, 3]}
-plan = {1: 'SS', 2: 'NS', 3: 'SN', 4: 'NP', 5: 'SS', 6: 'PS', 7: 'SN', 8: 'PS', 9: 'SN', 10: 'NP', 11: 'PS', 12: 'PS'}
-chords = {'S': [0, 3, 5, 7], 'N': [2, 4, 7, 8], 'P': [1, 3, 4, 8]}
-for b, pl in plan.items():
-    lvl = {1: .16, 2: .3, 3: .34, 4: .4, 5: .42, 6: .42, 7: .36, 8: .36, 9: .2, 10: .24, 11: .24, 12: .12}[b]
+arp = {'S': [0, 3, 5, 3, 7, 5, 3, 5], 'N': [2, 4, 7, 4, 9, 7, 4, 7], 'P': [1, 3, 6, 3, 8, 6, 3, 6]}
+chords = {'S': [0, 3, 5, 7], 'N': [2, 4, 7], 'P': [1, 3, 6]}
+root = {'S': 0, 'N': 2, 'P': 3}
+plan = ['SS', 'NS', 'SS', 'PS', 'PP', 'PS', 'SS', 'PS', 'SP', 'SP', 'PP'] + ['SS', 'NS', 'SS', 'PS', 'SP', 'PS', 'SP', 'PS', 'PP', 'PS', 'SS', 'PS']
+BARS = len(plan)
+calm = range(15, 19)
+for b, pl in enumerate(plan):
     for h, c in enumerate(pl):
-        for k in range(8):
-            f = hz(arp[c][k], 1)
-            shine.add(veena([(0, f), (1, f)], 1.1, 1.5, 2.2), bar(b, h * 4 + k * .5) + rng.normal(0, .005), lvl * (.8 + .3 * (k % 4 == 0)), .5 * np.sin(k * 1.3 + h))
-        g = {1: .55, 2: .85, 3: .8, 4: 1.05, 5: 1.1, 6: 1.1, 7: .9, 8: .95, 9: .5, 10: .65, 11: .65, 12: .55}[b]
-        x = strings([hz(d, 0) for d in chords[c]] + [hz({'S': 0, 'N': 2, 'P': 3}[c], -1)], 4 * BEAT + 1.5, .7 if b > 1 else 2., 1.5, 1500 + 700 * (b in (4, 5, 6)))
-        i = int((bar(b, h * 4) - .25) * SR)
-        for ch in (0, 1):
-            q = x[ch][:N - i]
-            pad.d[ch, i:i + len(q)] += q * g
+        o = h * 4
+        for k in range(16):
+            f = hz(arp[c][k % 8], 1)
+            shine.add(veena([(0, f), (1, f)], .6, 1.5, 3.5), bar(b, o + k * .25), (.34 if k % 4 == 0 else .22) * (.7 if b in calm else 1), .55 * (-1) ** k)
+        for q, n in ((0, .7), (.75, .3), (1.5, .5), (2, .7), (2.75, .3), (3.5, .45)):
+            f = hz(root[c], -1)
+            low.add(bassn(f if f < 100 else f / 2, n * BEAT + .05), bar(b, o + q), .9 if q in (0, 2) else .65)
+        x = strings([hz(d, 0) for d in chords[c]], 4 * BEAT + .5, .12, .5, 2600)
+        two(pad, np.stack([q[:N - int(bar(b, o) * SR)] for q in x]), bar(b, o), .9 if b not in calm else .7)
 
-# ---------- mridangam and manjira ----------
+# ---------- the drums ----------
 print('drums')
-S = {'T': ('l', 1.), 't': ('l', .55), 'D': ('din', .8), 'd': ('din', .5), 'N': ('nam', .75), 'n': ('nam', .42), 'k': ('ta', .4), 'K': ('ta', .62)}
+S = {'B': (lambda: dhol('B'), 1., -.05), 'S': (lambda: dhol('S'), .85, .12), 's': (lambda: dhol('s'), .8, .18),
+     'T': (m_left, .6, -.3), 'D': (lambda: m_right('din'), .55, .35), 'N': (lambda: m_right('nam'), .6, .35), 'k': (lambda: m_right('ta'), .5, .3)}
 
 
 def drums(pat, b, g=1., at=0., step=.25):
-    """one character per quarter beat; '.' rests; '(xy)' together"""
-    i = 0
     tm = at
-    while i < len(pat):
-        c = pat[i]
-        if c == ' ':
-            i += 1
-            continue
-        if c == '(':
-            j = pat.index(')', i)
-            grp = pat[i + 1:j]
-            i = j
-        else:
-            grp = c
-        for q in grp:
-            if q in S:
-                k, v = S[q]
-                x = m_left() if k == 'l' else m_right(k)
-                drum.add(x, bar(b, tm) + rng.normal(0, .003), g * v * rng.uniform(.88, 1.08), -.12 if k == 'l' else .14)
+    for tok in pat.split():
+        for q in tok.strip('.'):
+            fn, v, p = S[q]
+            drum.add(fn(), bar(b, tm) + rng.normal(0, .002), g * v * rng.uniform(.9, 1.06), p)
         tm += step
-        i += 1
 
 
-soft = '(TD)...n.k. n...(tn).k. (TD).k.n... N.k.(tn).kk'
-full = '(TD).k.N.kk n.D.(tn).k. (TD).kkN.k. N.kn(tD).kk'
-fullb = '(TD).kkN.k. (tn)kn.D.k. (TD)kn.N.kk DkN.(TN)kkk'
-drums(soft, 0, .6)
-drums(soft, 1, .75)
-drums(full, 2, .9)
-drums(fullb, 3, .95)
-# build with a tihai: the same phrase three times, landing as the doors stand open
-drums('(TD).kkN.kk (TD).kkN.kk', 4, .95)
-ph = '(TD)kN.D'
-for r, at in enumerate((4., 5.333, 6.667)):
-    drums('(TD)kN(tD)kN(TN)', 4, .95 + .1 * r, at, 1.333 / 8)
-for b in (5, 6, 7, 8):
-    drums(full if b % 2 else fullb, b, 1.)
-drums(soft, 9, .7)
-drums(full, 10, .75)
-drums(full, 11, .75)
-drums('(TD)...n.k. n...(tn)... (TD)...n... (TD)', 12, .55)
-for b in range(1, 12):
-    for q in range(0, 8, 2):
-        shine.add(manjira(True), bar(b, q), .5 if 2 <= b <= 8 else .28, .35)
-        shine.add(manjira(False), bar(b, q + 1), .35 if 2 <= b <= 8 else .2, .35)
-for tt, g in ((T0 + 5.6 * 2, .4), (LOOP, 1.), (END - .02, .45)):
-    shine.add(bell(g=g), tt, .75)
-    shine.add(bell(293.66, 7, g), tt, .5)
+G1 = 'BT . sk N S . Bk s BT . Bk N S k sN k '
+G2 = 'BT . sk N S . Bk s BT Bk . BN S sk SN Sk '
+FILL = 'BT S s S B S s S BT S S S BS S S S '
+LITE = 'BT . k N D . Tk k T . Tk N D k N k '
+for b in range(BARS):
+    if b == 8:                                                    # stops that answer the call
+        drums('BS . . BS BS . . . BS . . BS BS . sk sk ' * 2, b, 1.05)
+    elif b == 9:
+        drums(G1 + FILL, b, 1.05)
+    elif b == 10:                                                 # tihai: three times, and the doors stand open
+        for r in range(3):
+            drums('BS s S BS s S BS .', b, 1. + .07 * r, r * 8 / 3, 1 / 3)
+    elif b in calm:
+        drums(LITE + (LITE if b < 18 else FILL), b, .85)
+    else:
+        drums(G1 + (FILL if b in (3, 7, 14, 22) else G2), b, 1.)
+    if b not in (8, 10):
+        for q in range(8):
+            shine.add(manjira(q % 2 == 0), bar(b, q + (.5 if q % 2 else 0)), .55, .4)
+        if b >= 2:
+            for q in (1, 3, 5, 7):
+                two(drum, clap(), bar(b, q), .62 if b not in calm else .4)
+for b in (0, 4, 8, 11, 15, 19):
+    shine.add(crash(), bar(b), .9, -.2)
+for b in (4, 11, 19):
+    shine.add(crash(1.7, True), bar(b) - 1.7, .7)
+shine.add(bell(g=1.), LOOP, .8)
+# home: one last strike on Sa
+for f, g in ((5, 1.), (0, .8)):
+    vee.add(veena([(0, hz(f)), (3, hz(f))], 3., 1.2), END, g)
+Nd([(5, 2.5)], BARS, .8)
+drum.add(dhol('B'), END, 1.2), drum.add(dhol('S'), END, .9), shine.add(crash(), END, .9), shine.add(bell(293.66), END, .7)
 
 # ---------- hall and mix ----------
 print('mix')
-L = int(2.9 * SR)
+L = int(1.6 * SR)
 tt = np.arange(L) / SR
-ir = np.stack([lp(rng.standard_normal(L), 5200, 1) * np.exp(-tt * 2.5) * np.minimum(1, tt / .015) for _ in range(2)])
-ir = np.stack([hp(q, 180) for q in ir])
+ir = np.stack([hp(lp(rng.standard_normal(L), 6000, 1) * np.exp(-tt * 4.2) * np.minimum(1, tt / .01), 220) for _ in range(2)])
 ir /= np.sqrt((ir ** 2).sum(1, keepdims=True))
-lev = lambda b: b.d / (np.sqrt((b.d[:, int(15 * SR):int(80 * SR)] ** 2).mean()) + 1e-9)
-mix = {'drone': (drone, .30, .25), 'vee': (vee, .92, .30), 'flu': (flu, .74, .55), 'pad': (pad, .52, .45), 'drum': (drum, .74, .16), 'shine': (shine, .34, .55)}
+lev = lambda b: b.d / (np.sqrt((b.d[:, int(20 * SR):int(55 * SR)] ** 2).mean()) + 1e-9)
+mix = {'drone': (drone, .10, .2), 'vee': (vee, .50, .2), 'flu': (flu, .36, .4), 'reed': (reed, .80, .28), 'pad': (pad, .30, .35),
+       'drum': (drum, 1.0, .10), 'low': (low, .50, .0), 'shine': (shine, .30, .3)}
 dry, wet = np.zeros((2, N)), np.zeros((2, N))
 for n, (b, g, s) in mix.items():
     x = lev(b) * g
     dry += x
     wet += x * s
 wet = np.stack([fftconvolve(wet[c], ir[c])[:N] for c in (0, 1)])
-out = np.stack([hp(q, 32) for q in dry + wet * .85])
-out /= np.sqrt((out[:, int(41 * SR):int(75 * SR)] ** 2).mean()) / .16
-# slow level control, then a soft ceiling
-env = gaussian_filter1d(np.sqrt((out ** 2).mean(0))[::441], 40)
-gain = np.interp(np.arange(N), np.arange(len(env)) * 441, np.clip(.17 / np.maximum(env, .05), .75, 1.25))
-out = np.tanh(out * gain * 1.15) * .86
+out = np.stack([hp(q, 35) for q in dry + wet * .8])
+out /= np.sqrt((out[:, int(41 * SR):int(75 * SR)] ** 2).mean()) / .2
+out = np.tanh(out * 1.25) * .88
 t = np.arange(N) / SR
-out *= np.minimum(1, t / .6) * np.clip((END + 3.8 - t) / 3.2, 0, 1)
+out *= np.minimum(1, t / .004) * np.clip((END + 3.8 - t) / 2.6, 0, 1)
 import wave
 with wave.open(sys.argv[1], 'wb') as w:
     w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)

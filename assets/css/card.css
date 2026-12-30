@@ -1,19 +1,19 @@
 /* Guest poster page (card.html). */
 :root {
-  --bg: #1f0a04;
-  --gold: #e0b25a;
-  --gold-deep: #b98631;
-  --maroon: #6e1f10;
-  --paper: #fffbf2;
-  --ink: #3d1c0a;
+  --bg: #0b1238;
+  --gold: #ffcf4a;
+  --gold-deep: #7a0c1c;
+  --maroon: #7a0c1c;
+  --paper: #fffaf0;
+  --ink: #4a0712;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body {
-  background: radial-gradient(circle at 50% 30%, #3a130a, var(--bg) 70%);
+  background: var(--bg) url(../film/art/sky-night.webp) 50% 0 / cover fixed;
   color: var(--paper);
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Anek Telugu', sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -32,13 +32,13 @@ body {
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
-  background: #2a0e06;
+  background: #111a4a;
 }
 .poster img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .6s ease; }
 .ready .poster img { opacity: 1; }
 .busy {
   position: absolute; inset: 0; display: grid; place-items: center;
-  font: 64px 'Tiro Devanagari Sanskrit', serif; color: var(--gold);
+  font: 64px 'Rozha One', 'Ramaraja', serif; color: var(--gold);
   animation: breathe 1.6s ease-in-out infinite;
 }
 
@@ -73,15 +73,15 @@ body {
 .qr-hot .hand svg { width: 100%; height: 100%; transform: rotate(-18deg); }
 
 .bubble {
-  position: absolute; left: 50%;
+  position: absolute; left: var(--qx, 50%);
   transform: translateX(-50%);
-  max-width: 86%;
+  max-width: 42%; line-height: 1.35;
   padding: 8px 16px;
-  border-radius: 999px;
-  background: var(--maroon);
-  color: #fff1d6;
+  border-radius: 16px;
+  background: #fffaf0;
+  color: var(--maroon);
   border: 1.5px solid var(--gold);
-  font: 600 clamp(13px, 3.6vw, 17px)/1.3 'Suravaram', 'Cormorant Garamond', serif;
+  font: 600 clamp(13px, 3.6vw, 17px)/1.3 'Anek Telugu', sans-serif;
   text-align: center;
   width: max-content;
   box-shadow: 0 6px 16px rgba(0, 0, 0, .35);
@@ -93,7 +93,7 @@ body {
 .bubble::after {
   content: ''; position: absolute; left: 50%; bottom: -7px;
   width: 12px; height: 12px; margin-left: -6px;
-  background: var(--maroon);
+  background: #fffaf0;
   border-right: 1.5px solid var(--gold); border-bottom: 1.5px solid var(--gold);
   transform: rotate(45deg);
 }
@@ -119,7 +119,7 @@ body {
 
 /* ---------- link sheet ---------- */
 .sheet-bg {
-  position: fixed; inset: 0; background: rgba(15, 4, 1, .6);
+  position: fixed; inset: 0; background: rgba(6, 10, 40, .7);
   opacity: 0; transition: opacity .25s ease;
 }
 .sheet {
@@ -137,12 +137,12 @@ body {
 .sheet-open .sheet { transform: translate(-50%, 0); }
 .sheet-title {
   margin: 0; text-align: center;
-  font: 28px 'Pinyon Script', 'Ramaraja', serif; color: var(--maroon);
+  font: 28px 'Rozha One', 'Ramaraja', serif; color: var(--maroon);
 }
 .sheet .link {
   display: block; padding: 12px 14px;
   border: 1px dashed var(--gold-deep); border-radius: 12px;
-  background: #fbf4e6; color: #8d611f;
+  background: #fdeec4; color: #7a0c1c;
   font: 500 15px/1.4 ui-monospace, Menlo, monospace;
   word-break: break-all; text-decoration: underline;
 }
@@ -150,15 +150,15 @@ body {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 50px; border-radius: 14px;
   border: 1.5px solid var(--gold-deep); background: #fff; color: var(--maroon);
-  font: 600 18px 'Cormorant Garamond', serif; text-decoration: none; cursor: pointer;
+  font: 600 18px 'Anek Telugu', sans-serif; text-decoration: none; cursor: pointer;
 }
 .btn svg { width: 20px; height: 20px; }
-.btn.primary { background: linear-gradient(#8a2c19, var(--maroon)); color: #fff1d6; border-color: var(--maroon); }
+.btn.primary { background: var(--maroon); color: #ffcf4a; border-color: var(--maroon); }
 
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
   padding: 10px 18px; border-radius: 999px;
-  background: #2a0e06; color: #fff1d6; border: 1px solid var(--gold-deep);
+  background: #111a4a; color: #ffcf4a; border: 1px solid var(--gold-deep);
   opacity: 0; transition: .25s ease; pointer-events: none; z-index: 10;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }

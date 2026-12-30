@@ -167,8 +167,8 @@
 
   /* ---- fonts ---- */
   const FONTS = {
-    te: { display: "'Ramaraja'", body: "'Suravaram'", script: "'Ramaraja'" },
-    en: { display: "'Pinyon Script'", body: "'Cormorant Garamond'", script: "'Pinyon Script'" },
+    te: { display: "'Ramaraja'", body: "'Anek Telugu'" },
+    en: { display: "'Rozha One'", body: "'Anek Telugu'" },
   };
 
   async function fontsReady(lang) {
@@ -178,9 +178,7 @@
     await Promise.all([
       document.fonts.load(`40px ${f.display}`, sample),
       document.fonts.load(`40px ${f.body}`, sample),
-      document.fonts.load(`600 40px 'Cormorant Garamond'`, '28'),
-      document.fonts.load(`40px 'Pinyon Script'`, 'Mr'),
-      document.fonts.load(`40px 'Tiro Devanagari Sanskrit'`, 'ॐ'),
+      document.fonts.load(`40px 'Rozha One'`, '28'),
     ].map((p) => p.catch(() => null)));
     await document.fonts.ready;
   }

@@ -59,10 +59,11 @@
         width: `${(b.w / W) * 100}%`, height: `${(b.h / H) * 100}%`,
       });
       const bubble = $('#bubble');
+      bubble.style.setProperty('--qx', `${((b.x + b.w / 2) / W) * 100}%`);
       bubble.style.bottom = `${100 - (b.y / H) * 100 + 2}%`;
       hot.hidden = false; bubble.hidden = false;
       document.body.classList.add('ready');
-      // The bubble sits over the venue line, so it steps aside once it has been read.
+      // The bubble sits over the date, so it steps aside once it has been read.
       setTimeout(() => bubble.classList.add('gone'), 6000);
     } catch (e) {
       console.error(e);

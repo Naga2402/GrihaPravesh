@@ -282,7 +282,7 @@
     const sel = $('#musicUrl');
     const list = tracks.slice();
     if (url && !list.includes(url)) list.push(url); // keep a saved choice even if the file is missing
-    sel.innerHTML = '<option value="">Film music: veena, flute and mridangam</option>' + list.map((u) =>
+    sel.innerHTML = '<option value="">Film music: nadaswaram, veena and drums</option>' + list.map((u) =>
       `<option value="${GP.esc(u)}">${GP.esc(trackLabel(u))}${tracks.includes(u) ? '' : ' (file not found)'}</option>`).join('');
     sel.value = url;
   }
@@ -311,7 +311,7 @@
     const cur = cfg.posterTheme || 'cream';
     box.innerHTML = Object.entries(GPPoster.THEMES).map(([key, th]) => `
       <button type="button" class="theme-swatch" data-theme="${key}" aria-pressed="${key === cur}">
-        <span class="sw" style="background:radial-gradient(circle at 50% 38%, ${th.bg[0]}, ${th.bg[1]} 55%, ${th.bg[2]});"><span style="color:${th.ink}">ॐ</span></span>
+        <span class="sw" style="background-image:url(${th.picture});--card:${th.card}"></span>
         <span class="lbl">${GP.esc(th.label)}</span>
       </button>`).join('');
     box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { cfg.posterTheme = b.dataset.theme; drawThemeDefault(); changed(); }));

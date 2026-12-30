@@ -219,7 +219,7 @@
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.fillStyle = '#3d1c0a';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
-    ctx.font = `40px ${/[ఀ-౿]/.test(inv.name) ? "'Ramaraja'" : "'Cormorant Garamond'"}`;
+    ctx.font = `40px ${/[ఀ-౿]/.test(inv.name) ? "'Ramaraja'" : "'Rozha One'"}`;
     ctx.textAlign = 'center'; ctx.fillText(inv.name, size / 2, size + 40, size - 40);
     const a = document.createElement('a');
     a.href = cv.toDataURL('image/png');

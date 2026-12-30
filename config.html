@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1f0a04">
+  <meta name="theme-color" content="#0b1238">
   <meta name="robots" content="noindex">
   <title>Edit Invitation · Griha Pravesam</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23b98631'/><text x='32' y='45' font-size='36' text-anchor='middle' fill='%236e1f10'>ॐ</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&family=Ramaraja&family=Suravaram&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wdth,wght@75..125,400..800&family=Ramaraja&family=Rozha+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/studio.css">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="assets/js/tw-config.js"></script>
@@ -29,7 +29,7 @@
     <section class="min-w-0">
       <!-- Section jump bar -->
       <nav id="secNav" aria-label="Sections"
-           class="sticky top-[62px] z-[5] -mx-1 mb-4 flex gap-2 overflow-x-auto rounded-full bg-maroon-900/70 p-1.5 shadow-lift backdrop-blur-md [scrollbar-width:none]">
+           class="sticky top-[84px] z-[5] -mx-1 mb-4 flex gap-2 overflow-x-auto rounded-full bg-maroon-900 p-1.5 shadow-lift backdrop-blur-md [scrollbar-width:none]">
         <a href="#datePanel" class="sec-link">Date</a>
         <a href="#sec-text" class="sec-link">Text</a>
         <a href="#sec-schedule" class="sec-link">Schedule</a>
@@ -116,13 +116,13 @@
 
           <div class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
             <div class="rounded-2xl bg-white/60 p-4 shadow-gold">
-              <p class="m-0 mb-1 text-xs font-bold uppercase tracking-[.16em] text-gold-500">తెలుగు</p>
+              <p class="m-0 mb-1 text-base font-bold text-gold-600">తెలుగు</p>
               <label class="field !mt-2"><span>Heading</span><input type="text" lang="te" data-key="blessingTitle" data-lang="te"></label>
               <label class="field"><span>Messages <em>one per line</em></span><textarea rows="5" lang="te" data-key="blessings" data-lang="te"></textarea></label>
               <label class="field"><span>Signed</span><input type="text" lang="te" data-key="blessingFrom" data-lang="te"></label>
             </div>
             <div class="rounded-2xl bg-white/60 p-4 shadow-gold">
-              <p class="m-0 mb-1 text-xs font-bold uppercase tracking-[.16em] text-gold-500">English</p>
+              <p class="m-0 mb-1 text-base font-bold text-gold-600">English</p>
               <label class="field !mt-2"><span>Heading</span><input type="text" data-key="blessingTitle" data-lang="en"></label>
               <label class="field"><span>Messages <em>one per line</em></span><textarea rows="5" data-key="blessings" data-lang="en"></textarea></label>
               <label class="field"><span>Signed</span><input type="text" data-key="blessingFrom" data-lang="en"></label>
@@ -143,7 +143,7 @@
 
         <div id="musicOpts" class="mt-4 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
           <label class="field !mt-0"><span>Music <em id="musicFound"></em></span>
-            <select id="musicUrl"><option value="">Film music: veena, flute and mridangam</option></select></label>
+            <select id="musicUrl"><option value="">Film music: nadaswaram, veena and drums</option></select></label>
           <button class="btn !min-h-[50px]" id="musicTest" type="button">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="musicTestIcon"><path d="M8 5v14l11-7z"/></svg>
             <span id="musicTestLabel">Listen</span>
@@ -196,7 +196,6 @@
   <script src="config.js"></script>
   <script src="assets/js/film-text.js"></script>
   <script src="assets/js/core.js"></script>
-  <script src="assets/js/art.js"></script>
   <script src="assets/js/music.js"></script>
   <script src="assets/js/poster.js"></script>
   <script src="assets/js/studio-config.js"></script>

@@ -138,9 +138,7 @@
     const box = $('#themeSeg');
     box.innerHTML = Object.entries(GPPoster.THEMES).map(([key, th]) => `
       <button type="button" class="theme-swatch" data-theme="${key}" aria-pressed="${key === theme}">
-        <span class="sw" style="background:radial-gradient(circle at 50% 38%, ${th.bg[0]}, ${th.bg[1]} 55%, ${th.bg[2]});">
-          <span style="color:${th.ink}">ॐ</span>
-        </span>
+        <span class="sw" style="background-image:url(${th.picture});--card:${th.card}"></span>
         <span class="lbl">${GP.esc(th.label)}</span>
       </button>`).join('');
     box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {

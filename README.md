@@ -20,7 +20,7 @@ There is no build step or server code. It is plain HTML, CSS and JS, and all art
 |---|---|---|
 | `index.html` | Guests | The film, then the invitation card and details. Reads the guest name from the link. Save date opens Google Calendar on Android, the Calendar "Add event" sheet on iPhone/iPad, and an .ics file on computers. |
 | `card.html` | Guests | The guest's own poster, with the QR code made **tappable**: a pulsing ring, a tapping finger and a "Tap the QR" bubble show them where to tap, and the tap shows their invitation link with an **Open** button. The QR still scans as usual (and long-press → *Scan QR code* works too). The WhatsApp message links here. |
-| `poster.html` | You (host) | Type a family name and get a **1080×1920 (9:16)** poster with their personal QR code, in **cream & gold, deep maroon or mango-leaf green**. Share it directly to WhatsApp or Instagram, download it, or copy the link. **Batch posters**: paste a list of names and get every poster in one ZIP, plus a spreadsheet of links. |
+| `poster.html` | You (host) | Type a family name and get a **1080×1920 (9:16)** poster with their personal QR code, in **three looks taken from the film: Sunrise, The carved door, Lamps at night**. Share it directly to WhatsApp or Instagram, download it, or copy the link. **Batch posters**: paste a list of names and get every poster in one ZIP, plus a spreadsheet of links. |
 | `config.html` | You (host) | Edit every line of text in **Telugu and English**, the date, map link and site link, the **order of the day**, the **blessings** (photo and messages), **music** and the default poster theme. Live phone preview; tap any text in it to jump to its box. |
 | `admin.html` | You (host) | Dashboard showing how many invites you've prepared and shared, a countdown, and whether the site link and text are published. Also a searchable guest table with QR, name, language, time prepared, last shared and status. You can bulk-add guests, add notes, download QR codes, export to Excel (CSV), and back up or merge the list. |
 | `config.js` | Published settings | What guests actually see. |
@@ -54,7 +54,7 @@ The WhatsApp message links straight to the film, so guests open it once. `card.h
 
 ## Music
 
-`assets/audio/griha-pravesam.mp3` is original music written for the film in raga Hamsadhwani: tanpura, veena, bansuri, mridangam, manjira and strings, all synthesised by `tools/music.py`. It follows the film and then repeats under the card. Phones block sound until a touch, so it starts with the guest's first touch.
+`assets/audio/griha-pravesam.mp3` is original music written for the film in raga Hamsadhwani: nadaswaram, veena, bansuri, dhol, mridangam, claps and strings at 137 beats a minute, all synthesised by `tools/music.py`. It follows the film and then repeats under the card. Phones block sound until a touch, so it starts with the guest's first touch.
 
 To use another song, copy an MP3 into `assets/audio/`, add its file name to `assets/audio/tracks.json`, and pick it under **Edit text → Music**. It will loop, without following the film.
 
@@ -90,9 +90,10 @@ admin.html          guest dashboard
 config.js           published settings
 sw.js               offline cache
 assets/css/         film.css, studio.css, admin.css
-assets/js/          core.js (links, fonts, guest list), art.js (poster artwork), film.js,
+assets/js/          core.js (links, fonts, guest list), film.js,
                     film-text.js (starting words of the film),
                     poster.js (canvas renderer), music.js, studio-*.js, admin.js, tw-config.js
+assets/film/poster/  the house, photographed from the film for the posters and Admin
 assets/audio/       film music, optional songs + tracks.json
 assets/film/        the house, door, skies and Ganesha
 tools/              how the house light and the music were made
