@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a24">
+  <meta name="robots" content="noindex">
+  <title>Griha Pravesam · Sample</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23d9a441'/><text x='32' y='45' font-size='36' text-anchor='middle' fill='%235a1408'>ॐ</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Ramaraja&family=Tiro+Telugu&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sample.css">
+</head>
+<body class="s-night">
+
+<!-- ================= ACT I · the house at dusk → dawn ================= -->
+<main class="world" id="world" aria-label="Your invitation">
+  <div class="sky night"></div>
+  <div class="sky dawn"></div>
+  <div class="sky day"></div>
+  <div class="sun" id="sun"><i class="rays"></i><i class="disc"></i></div>
+  <div class="moon"></div>
+
+  <!-- far horizon: temple gopuram and palms, in silhouette -->
+  <svg class="horizon" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path class="far" d="M0 240 Q150 200 300 228 T600 214 T900 226 T1200 210 V300 H0Z"/>
+    <g class="mid">
+      <path d="M930 238 h120 l-10 -30 h-100z M942 208 h96 l-10 -30 h-76z M954 178 h72 l-9 -28 h-54z M966 150 h48 l-8 -26 h-32z M978 124 h24 l-6 -18 h-12z M987 106 h6 v-16 h-6z"/>
+      <circle cx="990" cy="86" r="5"/>
+      <path d="M60 250 C70 190 80 150 90 110 M90 110 c-30 -6 -50 4 -62 18 M90 110 c-18 -20 -40 -24 -60 -20 M90 110 c6 -26 24 -40 46 -44 M90 110 c28 -8 50 0 64 14 M90 110 c22 -20 46 -20 62 -12"
+            fill="none" stroke-width="7" stroke-linecap="round"/>
+      <path d="M190 252 C196 210 204 180 214 150 M214 150 c-24 -4 -40 4 -50 14 M214 150 c-14 -16 -32 -20 -48 -16 M214 150 c6 -20 20 -32 38 -34 M214 150 c22 -6 40 0 50 12"
+            fill="none" stroke-width="6" stroke-linecap="round"/>
+      <path d="M1140 254 C1132 212 1124 180 1112 146 M1112 146 c-24 -6 -42 2 -54 14 M1112 146 c-12 -20 -32 -24 -50 -20 M1112 146 c8 -22 24 -34 44 -36 M1112 146 c24 -6 42 2 54 16"
+            fill="none" stroke-width="6" stroke-linecap="round"/>
+      <path d="M0 262 Q300 246 600 256 T1200 250 V300 H0Z"/>
+    </g>
+  </svg>
+
+  <div class="ground"></div>
+
+  <!-- the house: a drawn stand-in until the real renders arrive (see HOUSE in sample.js) -->
+  <div class="house-wrap" id="houseWrap">
+    <img class="house-photo" id="housePhoto" alt="" hidden>
+    <svg class="house" id="house" viewBox="0 0 600 470" aria-hidden="true">
+      <defs>
+        <linearGradient id="hWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="c-wall-hi"/><stop offset="1" class="c-wall-lo"/></linearGradient>
+        <linearGradient id="hGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#f2a33c"/></linearGradient>
+        <pattern id="hStone" width="34" height="18" patternUnits="userSpaceOnUse"><rect width="34" height="18" class="c-stone"/><path d="M0 9h34M17 0v9M0 18h34M8 9v9M25 9v9" class="c-stone-line" stroke-width="1.2" fill="none"/></pattern>
+        <pattern id="hJaali" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M6 0 L12 6 L6 12 L0 6Z" fill="none" class="c-trim-line" stroke-width="1.4"/></pattern>
+        <filter id="hGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+      </defs>
+      <!-- roof slab + pergola -->
+      <rect class="wall" x="116" y="58" width="368" height="20" rx="2"/>
+      <rect class="trim" x="108" y="52" width="384" height="9" rx="2"/>
+      <g class="trim">
+        <rect x="150" y="30" width="7" height="24"/><rect x="200" y="30" width="7" height="24"/><rect x="250" y="30" width="7" height="24"/>
+        <rect x="140" y="26" width="126" height="6" rx="2"/>
+      </g>
+      <!-- first floor -->
+      <rect x="130" y="78" width="340" height="150" fill="url(#hWall)"/>
+      <rect x="330" y="78" width="140" height="150" fill="url(#hStone)"/>
+      <!-- first-floor windows -->
+      <g class="win" style="--i:2"><rect x="160" y="104" width="64" height="86" rx="3"/></g>
+      <g class="win" style="--i:4"><rect x="244" y="104" width="64" height="86" rx="3"/></g>
+      <g class="win" style="--i:3"><rect x="356" y="100" width="90" height="62" rx="3"/></g>
+      <rect class="jaali" x="356" y="168" width="90" height="26" fill="url(#hJaali)"/>
+      <!-- balcony -->
+      <rect class="trim" x="146" y="190" width="178" height="8" rx="2"/>
+      <g class="rail"><path d="M152 198 v26 M170 198 v26 M188 198 v26 M206 198 v26 M224 198 v26 M242 198 v26 M260 198 v26 M278 198 v26 M296 198 v26 M314 198 v26"/></g>
+      <rect class="trim" x="120" y="224" width="360" height="12" rx="2"/>
+      <!-- ground floor -->
+      <rect x="110" y="236" width="380" height="210" fill="url(#hWall)"/>
+      <rect x="110" y="236" width="90" height="210" fill="url(#hStone)"/>
+      <!-- portico -->
+      <path class="trim" d="M222 236 h156 v14 h-156z"/>
+      <path class="portico" d="M232 250 h136 v8 q-68 -6 -136 0z"/>
+      <rect class="pillar" x="226" y="258" width="14" height="188" rx="2"/>
+      <rect class="pillar" x="360" y="258" width="14" height="188" rx="2"/>
+      <!-- door frame (the doors themselves are HTML, so they can swing in 3D) -->
+      <rect class="frame" x="252" y="282" width="96" height="164" rx="4"/>
+      <rect class="door-hole" x="260" y="290" width="80" height="156"/>
+      <!-- ground-floor windows -->
+      <g class="win" style="--i:0"><rect x="128" y="290" width="56" height="84" rx="3"/></g>
+      <g class="win" style="--i:1"><rect x="398" y="290" width="70" height="84" rx="3"/></g>
+      <g class="win-bars"><path d="M156 290 v84 M128 332 h56 M433 290 v84 M398 332 h70"/></g>
+      <!-- plinth + steps -->
+      <rect class="plinth" x="98" y="446" width="404" height="10"/>
+      <rect class="step" x="236" y="456" width="128" height="7"/>
+      <rect class="step" x="226" y="463" width="148" height="7"/>
+      <!-- window glow halos (night) -->
+      <g class="halo" filter="url(#hGlow)">
+        <rect x="160" y="104" width="64" height="86"/><rect x="244" y="104" width="64" height="86"/><rect x="356" y="100" width="90" height="62"/>
+        <rect x="128" y="290" width="56" height="84"/><rect x="398" y="290" width="70" height="84"/>
+      </g>
+    </svg>
+
+    <!-- door: two leaves that swing open -->
+    <button class="doors" id="doors" type="button" aria-label="Open the door">
+      <span class="glow-in"></span>
+      <span class="leaf l"><i></i></span>
+      <span class="leaf r"><i></i></span>
+    </button>
+
+    <!-- toran across the door, and marigold strings on the pillars -->
+    <div class="toran" id="toran" aria-hidden="true"></div>
+    <div class="garland l" aria-hidden="true"></div>
+    <div class="garland r" aria-hidden="true"></div>
+  </div>
+
+  <!-- banana plants at the entrance, swaying -->
+  <svg class="banana l" viewBox="0 0 200 400" aria-hidden="true"><use href="#bananaPlant"/></svg>
+  <svg class="banana r" viewBox="0 0 200 400" aria-hidden="true"><use href="#bananaPlant"/></svg>
+
+  <!-- rangoli on the ground, drawn in perspective -->
+  <div class="kolam-plane" aria-hidden="true"><svg class="kolam" id="kolam" viewBox="-200 -200 400 400"></svg></div>
+
+  <!-- the diya the guest lights -->
+  <button class="diya" id="diya" type="button" aria-label="Light the diya">
+    <span class="bloom"></span>
+    <span class="flame"><i></i></span>
+    <svg viewBox="0 0 120 60" aria-hidden="true">
+      <defs><linearGradient id="clay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0713a"/><stop offset="1" stop-color="#6d2a12"/></linearGradient></defs>
+      <path d="M6 16 Q60 70 114 16 Q100 8 60 12 Q20 8 6 16Z" fill="url(#clay)"/>
+      <path d="M10 17 Q60 26 110 17" stroke="#f3b36b" stroke-width="2" fill="none" opacity=".7"/>
+      <path d="M96 13 q14 -6 20 -2 q-8 4 -14 8z" fill="#b8562a"/>
+    </svg>
+  </button>
+
+  <!-- words in the sky -->
+  <header class="sky-words">
+    <p class="for" id="forLine"></p>
+    <h1 class="title"><span id="t1"></span><span id="t2"></span></h1>
+    <p class="blessing" id="topLine"></p>
+  </header>
+  <p class="prompt" id="prompt" aria-live="polite"></p>
+
+  <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+</main>
+
+<!-- ================= ACT II · inside: the invitation ================= -->
+<section class="inside" id="inside" aria-label="Invitation" hidden>
+  <div class="velvet"></div>
+  <svg class="mandala" viewBox="-200 -200 400 400" aria-hidden="true" id="mandala"></svg>
+  <div class="bells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+  <article class="card">
+    <div class="foil"></div>
+    <div class="card-in">
+      <div class="om rv">ॐ</div>
+      <p class="caps rv" id="cTop"></p>
+      <p class="dear rv" id="cDear"></p>
+      <h2 class="cname rv" id="cName"></h2>
+      <div class="rule rv"><i></i><b>✦</b><i></i></div>
+      <h3 class="ctitle rv"><span id="cT1"></span> <span id="cT2"></span></h3>
+      <p class="csub rv" id="cSub"></p>
+      <div class="when rv">
+        <span class="side" id="cWeek"></span>
+        <span class="big"><small id="cMonth"></small><b id="cDay"></b><small id="cYear"></small></span>
+        <span class="side" id="cTime"></span>
+      </div>
+      <p class="caps rv" id="cAt"></p>
+      <p class="addr rv" id="cAddr"></p>
+      <div class="count rv" id="count"></div>
+      <p class="hosts rv"><span id="cHostsLabel"></span><b id="cHosts"></b></p>
+      <nav class="acts rv">
+        <a id="mapBtn" target="_blank" rel="noopener">Directions</a>
+        <button id="replayBtn" type="button">Replay</button>
+      </nav>
+    </div>
+  </article>
+  <canvas class="fx" id="fx2" aria-hidden="true"></canvas>
+</section>
+
+<!-- shared drawing: one banana plant -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="leafG" x1="0" x2="1"><stop offset="0" stop-color="#2f6b2a"/><stop offset=".5" stop-color="#5aa03c"/><stop offset="1" stop-color="#2c5e25"/></linearGradient>
+    <symbol id="bananaPlant" viewBox="0 0 200 400">
+      <path d="M92 400 C94 320 96 250 100 190 L112 190 C112 250 110 320 112 400Z" fill="#6f8f3a"/>
+      <g class="leaf" style="--r:-38deg;--d:0s"><path d="M104 200 C60 150 20 120 -6 60 C40 80 80 120 106 190Z" fill="url(#leafG)"/><path d="M104 196 C70 150 34 110 -2 64" stroke="#2a4f1f" stroke-width="1.5" fill="none"/></g>
+      <g class="leaf" style="--r:32deg;--d:-1.2s"><path d="M106 196 C150 150 186 120 210 70 C170 84 130 124 104 188Z" fill="url(#leafG)"/><path d="M106 192 C140 150 176 112 206 74" stroke="#2a4f1f" stroke-width="1.5" fill="none"/></g>
+      <g class="leaf" style="--r:-10deg;--d:-2.1s"><path d="M104 192 C90 130 86 70 70 0 C110 40 116 120 110 190Z" fill="url(#leafG)"/><path d="M106 188 C98 130 92 70 74 6" stroke="#2a4f1f" stroke-width="1.5" fill="none"/></g>
+      <g class="leaf" style="--r:12deg;--d:-.6s"><path d="M108 194 C130 130 150 80 172 20 C176 80 150 140 112 196Z" fill="url(#leafG)"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<button class="sound" id="sound" type="button" aria-label="Music" hidden>♪</button>
+
+<script src="../config.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/music.js"></script>
+<script src="sample.js"></script>
+</body>
+</html>
