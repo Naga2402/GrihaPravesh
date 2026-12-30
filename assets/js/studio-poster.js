@@ -28,6 +28,7 @@
       ? `${current.name || t.guestFallback} గారికి, ${t.title1} ${t.title2} ఆహ్వానం 🙏`
       : `Dear ${current.name || t.guestFallback}, you're invited to our ${t.title1} ${t.title2} 🙏`;
     // The link sits on its own line so WhatsApp turns the whole thing into one tappable link.
+    // It opens the invitation film directly: one tap, nothing in between.
     return `${greet}\n\n${current.url}`;
   }
 

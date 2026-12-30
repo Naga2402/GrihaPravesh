@@ -7,14 +7,20 @@
  *  - The house, pictures and film music: from the saved copy, since they rarely change.
  *  - Google Fonts and CDN libraries: served from the cache, refreshed in the background.
  */
-const VERSION = 'gp-v4';
+const VERSION = 'gp-v5';
 const CORE = [
   './',
   'index.html',
+  'card.html',
   'config.js',
   'assets/css/film.css',
+  'assets/css/card.css',
+  'assets/js/art.js',
+  'assets/js/poster.js',
+  'assets/js/card.js',
   'assets/js/core.js',
   'assets/js/film-text.js',
+  'assets/js/film-start.js',
   'assets/js/film.js',
 ];
 

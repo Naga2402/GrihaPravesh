@@ -339,7 +339,12 @@ $('#sound').onclick=()=>{wanted=false;setSound(!sound)};document.addEventListene
 $('#skip').onclick=()=>{$('#first').classList.add('go');finish()};$('#again').onclick=()=>start(0);$('#sky').onclick=()=>{evenTo=evenTo?0:1};
 $('#lang').onclick=()=>{lang=lang=='te'?'en':'te';reword()};
 function reword(){const n=who();words();cue=null;$('#says').replaceChildren();if(gu&&(n!==who()||reword.l!==lang)){reword.l=lang;gu.tN.value.dispose();gu.tN.value=nameTex()}}
-$('#cal').onclick=()=>{const z=d=>d.toISOString().replace(/[-:]|\.\d+/g,''),s=new Date(cfg.event.start+':00+05:30'),e=new Date(+s+(cfg.event.durationMinutes||180)*6e4),q=x=>String(x||'').replace(/([,;\\])/g,'\\$1'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GrihaPravesam//EN','BEGIN:VEVENT','UID:'+Date.now()+'@grihapravesam','DTSTAMP:'+z(new Date),'DTSTART:'+z(s),'DTEND:'+z(e),'SUMMARY:'+q(W.title1+' '+W.title2),'LOCATION:'+q(W.address),'END:VEVENT','END:VCALENDAR'].join('\r\n')],{type:'text/calendar'}));a.download='griha-pravesam.ics';a.click()};
+// Save date: Google Calendar on Android, the "Add event" sheet on iPhone / iPad, a file on computers.
+$('#cal').onclick=()=>{const z=d=>d.toISOString().replace(/[-:]|\.\d+/g,''),s=new Date(cfg.event.start+':00+05:30');if(isNaN(s))return;const e=new Date(+s+(Number(cfg.event.durationMinutes)||180)*6e4),title=W.title1+' '+W.title2,details=[W.hostsLabel,W.hosts,cfg.event.mapUrl].filter(Boolean).join(' — '),ua=navigator.userAgent;
+ if(/Android/i.test(ua)){const u='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:title,dates:z(s)+'/'+z(e),details,location:W.address||''}),w=open(u,'_blank');if(w)w.opener=null;else location.href=u;return}
+ const q=x=>String(x||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n'),ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GrihaPravesam//EN','BEGIN:VEVENT','UID:'+Date.now()+'@grihapravesam','DTSTAMP:'+z(new Date),'DTSTART:'+z(s),'DTEND:'+z(e),'SUMMARY:'+q(title),'LOCATION:'+q(W.address),'DESCRIPTION:'+q(details),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ if(/iPad|iPhone|iPod/.test(ua)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='griha-pravesam.ics';a.click()};
 
 /* ---------- load, then go: nothing to press ---------- */
 function size(){R.setSize(innerWidth,innerHeight,false)}addEventListener('resize',size);size();
@@ -355,7 +360,7 @@ let last=0,slow=0,cnt=0;
 function frame(n){const raw=(n-last)/1000||0,dt=Math.min(.12,raw);last=n;if(film.run){film.t+=dt;if(film.t>=40.6)finish()}apply(film.t,dt);R.render(scene,cam);
  if(dt>0&&raw<.25&&!document.hidden){slow+=dt;if(++cnt==50){if(slow/50>1/38&&dpr>1){dpr=Math.max(1,dpr-.35);R.setPixelRatio(dpr);size()}cnt=slow=0}}}
 window.FILM={film,au,start,finish,scene,cam,R,U,apply,STR,DROPS,V,set even(v){evenTo=evening=v},shot(t,pose_){film.run=false;if(t!=null)film.t=t;R.setAnimationLoop(null);if(film.done)document.body.classList.add('done');$('#first').style.display='none';apply(film.t,0);if(pose_){cam.clearViewOffset();cam.position.set(...pose_.slice(0,3));cam.lookAt(...pose_.slice(3,6));cam.fov=pose_[6]||45;cam.updateProjectionMatrix()}R.render(scene,cam);return R.info.render}};
-load().then(async()=>{apply(0,0);await R.compileAsync(scene,cam);R.render(scene,cam);const t0=calm?40.6:+Q.get('at')||0;const wait=Math.max(0,1600-performance.now());setTimeout(()=>{start(t0);$('#first').classList.add('go');last=performance.now();R.setAnimationLoop(frame);
+load().then(async()=>{apply(0,0);await R.compileAsync(scene,cam);R.render(scene,cam);const t0=calm?40.6:+Q.get('at')||0;const wait=Math.max(0,1600-performance.now());setTimeout(()=>{if(!film.done)start(t0);$('#first').classList.add('go');last=performance.now();R.setAnimationLoop(frame);
  if(!preview&&allowed()&&wanted){tune();au.play().then(()=>{wanted=false;showSound(true);sync()}).catch(()=>{})}},wait);if(song()==SCORE&&allowed())fetch(song()).then(r=>r.blob()).then(b=>{if(!sound)blob=URL.createObjectURL(b)}).catch(()=>{});window.READY=1}).catch(e=>{console.error(e);document.documentElement.classList.add('nogl');finish()});
 
 

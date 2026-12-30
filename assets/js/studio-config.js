@@ -34,6 +34,7 @@
     { legend: 'Poster', fields: [
       ['topLine', 'Top line'], ['subLine', 'Line under the title', true], ['atLabel', 'Venue label'],
       ['posterFor', 'Line above the guest name'], ['posterScan', 'Text under the QR code'], ['mapQrCaption', 'Text beside the map QR'],
+      ['posterTapQr', 'Poster page: “tap the QR” hint'], ['posterOpen', 'Poster page: open button'],
     ] },
     { legend: 'Buttons', cols: 'three', fields: [
       ['directions', 'Directions'], ['calendar', 'Calendar'], ['replay', 'Replay'], ['filmSound', 'Music'], ['filmSkip', 'Skip to details'],
