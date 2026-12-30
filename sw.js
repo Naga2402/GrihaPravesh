@@ -4,18 +4,18 @@
  *
  *  - This site's own files: network first, so guests always get your latest text
  *    and code, falling back to the saved copy when offline.
+ *  - The house, pictures and film music: from the saved copy, since they rarely change.
  *  - Google Fonts and CDN libraries: served from the cache, refreshed in the background.
  */
-const VERSION = 'gp-v3';
+const VERSION = 'gp-v4';
 const CORE = [
   './',
   'index.html',
   'config.js',
-  'assets/css/invite.css',
+  'assets/css/film.css',
   'assets/js/core.js',
-  'assets/js/art.js',
-  'assets/js/music.js',
-  'assets/js/invite.js',
+  'assets/js/film-text.js',
+  'assets/js/film.js',
 ];
 
 self.addEventListener('install', (e) => {
@@ -59,6 +59,14 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
 
   if (url.origin === location.origin) {
+    if (req.headers.has('range')) return; // music being streamed: leave it to the browser
+    if (/\/assets\/(film\/|audio\/griha-pravesam)/.test(url.pathname)) {
+      e.respondWith(caches.open(VERSION).then(async (c) => (await c.match(req)) || fetch(req).then((res) => {
+        if (res.status === 200) c.put(req, res.clone());
+        return res;
+      })));
+      return;
+    }
     e.respondWith(networkFirst(req));
     return;
   }

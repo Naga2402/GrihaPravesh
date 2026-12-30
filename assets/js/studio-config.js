@@ -6,32 +6,37 @@
   let editLang = cfg.lang || 'te';
 
   const SCHEMA = [
-    { legend: 'Door screen (before it opens)', fields: [
-      ['welcome', 'Welcome heading'], ['dear', 'Line above the guest name'],
-      ['guestFallback', 'Name shown when the link has no guest'], ['lightDiya', 'Diya prompt'],
+    { legend: 'Opening', fields: [
+      ['dear', 'Line above the guest name'], ['guestFallback', 'Name shown when the link has no guest'],
+    ] },
+    { legend: 'Lines in the film', cols: 'two', hint: 'Click a box to see that moment in the preview. Leave both boxes of a moment empty to show no words there.', fields: [
+      ['film1a', '1. First lamp, small line'], ['film1b', '1. First lamp, big line'],
+      ['film2a', '2. Guest name, small line'], ['film2b', '2. Guest name, big line'],
+      ['film3a', '3. House lights up, small line'], ['film3b', '3. House lights up, big line'],
+      ['film4a', '4. Sunrise, small line'], ['film4b', '4. Sunrise, big line'],
+      ['film5a', '5. Doors open, small line'], ['film5b', '5. Doors open, big line'],
     ] },
     { legend: 'Invitation card', fields: [
-      ['topLine', 'Top line'], ['title1', 'Title, line 1'], ['title2', 'Title, line 2'], ['subLine', 'Line under the title', true],
+      ['title1', 'Title, line 1'], ['title2', 'Title, line 2'],
     ] },
     { legend: 'Date & time (as printed)', cols: 'two', dates: true, fields: [
       ['weekday', 'Weekday'], ['time', 'Time'], ['month', 'Month'], ['day', 'Day'], ['year', 'Year'],
     ] },
     { legend: 'Venue & hosts', fields: [
-      ['atLabel', 'Venue label'], ['address', 'Address', true], ['hostsLabel', 'Hosts label'], ['hosts', 'Hosts'],
+      ['address', 'Address', true], ['hostsLabel', 'Hosts label'], ['hosts', 'Hosts'],
     ] },
-    { legend: 'Countdown & details section', hint: 'In the card countdown, {d} becomes the days and {h} the hours.', fields: [
-      ['countdownPill', 'Countdown on the card'], ['countdownTitle', 'Countdown heading'],
-      ['countdownToday', 'On the day'], ['countdownDone', 'After the event'],
-      ['scheduleTitle', 'Schedule heading'], ['scrollHint', '“More details” button'],
+    { legend: 'Countdown', fields: [
+      ['filmLeft', 'Words under the number of days'], ['countdownToday', 'On the day'], ['countdownDone', 'After the event'],
     ] },
-    { legend: 'Countdown units', cols: 'two', fields: [
-      ['unitDays', 'Days'], ['unitHours', 'Hours'], ['unitMinutes', 'Minutes'], ['unitSeconds', 'Seconds'],
+    { legend: 'Details under the card', fields: [
+      ['scrollHint', '“More details” button'], ['filmInvite', 'First line', true], ['scheduleTitle', 'Schedule heading'],
     ] },
     { legend: 'Poster', fields: [
+      ['topLine', 'Top line'], ['subLine', 'Line under the title', true], ['atLabel', 'Venue label'],
       ['posterFor', 'Line above the guest name'], ['posterScan', 'Text under the QR code'], ['mapQrCaption', 'Text beside the map QR'],
     ] },
     { legend: 'Buttons', cols: 'three', fields: [
-      ['directions', 'Directions'], ['calendar', 'Calendar'], ['replay', 'Replay'],
+      ['directions', 'Directions'], ['calendar', 'Calendar'], ['replay', 'Replay'], ['filmSound', 'Music'], ['filmSkip', 'Skip to details'],
     ] },
   ];
 
@@ -129,6 +134,8 @@
           cfg.text[editLang][key] = input.value; changed();
           if (DATE_KEYS.includes(key)) showDateChip();
         });
+        const at = { 1: 1.3, 2: 8.3, 3: 15.3, 4: 21.1, 5: 35.5 }[(/^film(\d)/.exec(key) || [])[1]];
+        if (at) input.addEventListener('focus', () => frame.contentWindow.postMessage({ type: 'gp:seek', t: at }, location.origin));
         l.appendChild(input);
         box.appendChild(l);
         if (key === 'address' && grp.legend === 'Venue & hosts') box.appendChild(buildMapQrToggle());
@@ -265,7 +272,7 @@
       const res = await fetch(AUDIO_DIR + 'tracks.json', { cache: 'no-store' });
       if (res.ok) (await res.json()).forEach((f) => { if (AUDIO_RE.test(f)) found.add(String(f).replace(/^.*\//, '')); });
     } catch (e) { /* no manifest */ }
-    tracks = [...found].sort((a, b) => a.localeCompare(b)).map((f) => AUDIO_DIR + f);
+    tracks = [...found].filter((f) => f !== 'griha-pravesam.mp3').sort((a, b) => a.localeCompare(b)).map((f) => AUDIO_DIR + f);
     $('#musicFound').textContent = tracks.length ? `${tracks.length} song${tracks.length > 1 ? 's' : ''} in assets/audio` : 'no songs in assets/audio yet';
     selectTrack(cfg.music.url || '');
   }
@@ -274,11 +281,12 @@
     const sel = $('#musicUrl');
     const list = tracks.slice();
     if (url && !list.includes(url)) list.push(url); // keep a saved choice even if the file is missing
-    sel.innerHTML = '<option value="">Built-in veena tune (raga Mohanam)</option>' + list.map((u) =>
+    sel.innerHTML = '<option value="">Film music: veena, flute and mridangam</option>' + list.map((u) =>
       `<option value="${GP.esc(u)}">${GP.esc(trackLabel(u))}${tracks.includes(u) ? '' : ' (file not found)'}</option>`).join('');
     sel.value = url;
   }
-  const musicOpts = () => ({ url: cfg.music.url || '', volume: cfg.music.volume ?? 0.5 });
+  const SCORE = 'assets/audio/griha-pravesam.mp3'; // the film's own music, offered as the first choice
+  const musicOpts = () => ({ url: cfg.music.url || SCORE, volume: cfg.music.volume ?? 0.5 });
   function setTestState(on) {
     $('#musicTestLabel').textContent = on ? 'Stop' : 'Listen';
     $('#musicTestIcon').innerHTML = on ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
@@ -345,16 +353,17 @@
   const frame = $('#preview');
   function pushPreview() {
     if (!frame.contentWindow) return;
-    frame.contentWindow.postMessage({ type: 'gp:config', config: cfg, guestName: $('#pvName').value.trim(), lang: editLang }, '*');
+    frame.contentWindow.postMessage({ type: 'gp:config', config: cfg, guestName: $('#pvName').value.trim(), lang: editLang }, location.origin);
   }
   frame.addEventListener('load', () => setTimeout(pushPreview, 50));
   $('#pvName').addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(pushPreview, 150); });
-  $('#pvDoor').addEventListener('click', () => { pushPreview(); frame.contentWindow.postMessage({ type: 'gp:replay', skipDoor: false }, '*'); });
-  $('#pvCard').addEventListener('click', () => { pushPreview(); frame.contentWindow.postMessage({ type: 'gp:replay', skipDoor: true }, '*'); });
+  $('#pvDoor').addEventListener('click', () => { pushPreview(); frame.contentWindow.postMessage({ type: 'gp:replay', skipDoor: false }, location.origin); });
+  $('#pvCard').addEventListener('click', () => { pushPreview(); frame.contentWindow.postMessage({ type: 'gp:replay', skipDoor: true }, location.origin); });
 
   // Tapping text in the preview jumps to the box that edits it.
   window.addEventListener('message', (e) => {
     const m = e.data || {};
+    if (m.type === 'gp:ready' && e.source === frame.contentWindow) { pushPreview(); return; }
     if (m.type !== 'gp:focus' || e.source !== frame.contentWindow) return;
     const k = CSS.escape(m.key);
     const input = document.querySelector(`#textForm [data-key="${k}"]`)
@@ -371,7 +380,8 @@
     const f = input.closest('.field');
     f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');
   });
-  $('#pvMore').addEventListener('click', () => frame.contentWindow.postMessage({ type: 'gp:more' }, '*'));
+
+  $('#pvMore').addEventListener('click', () => frame.contentWindow.postMessage({ type: 'gp:more' }, location.origin));
 
   /* ---------- wiring ---------- */
   document.querySelectorAll('#editLang button').forEach((b) => b.addEventListener('click', () => {
